@@ -6,7 +6,7 @@ Ce projet consiste à mettre en place une chaîne MLOps complète pour un modèl
 
 ## Membres du binôme
 
-- Sarra IBN HADJ MOHAMED
+- Sarra Hamed Ibn Hadj Mohamed
 - Mohamed Hamed Ibn Hadj Mohamed
 
 ## Objectifs
