@@ -1,10 +1,11 @@
-# Environnement virtuel
+# Virtual environments
 venv/
 .venv/
 
-# Python
+# Python cache
 __pycache__/
 *.pyc
+*.pyo
 
 # Jupyter
 .ipynb_checkpoints/
@@ -15,16 +16,18 @@ mlartifacts/
 mlflow.db
 mlflow.db-*
 
-# Modeles generes
+# Model artifacts
 *.pkl
 *.joblib
+
+# API models
 api/model/*
 !api/model/.gitkeep
 
 # Tests
 .pytest_cache/
 
-# Variables sensibles
+# Environment variables and secrets
 .env
 .env.*
 !.env.example
