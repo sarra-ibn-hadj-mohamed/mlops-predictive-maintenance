@@ -1,0 +1,36 @@
+# Environnement virtuel
+venv/
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+
+# Jupyter
+.ipynb_checkpoints/
+
+# MLflow
+mlruns/
+mlartifacts/
+mlflow.db
+mlflow.db-*
+
+# Modeles generes
+*.pkl
+*.joblib
+api/model/*
+!api/model/.gitkeep
+
+# Tests
+.pytest_cache/
+
+# Variables sensibles
+.env
+.env.*
+!.env.example
+
+# IDE
+.vscode/
+
+# Logs
+*.log
