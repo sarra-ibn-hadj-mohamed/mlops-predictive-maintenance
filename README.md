@@ -37,3 +37,19 @@ Python, Scikit-learn, Pandas, Git, GitHub, MLflow, FastAPI, Pytest, Docker, GitH
 - École Polytechnique de Sousse
 - Module : MLOps
 - Année universitaire : 2026-2027
+
+## Avancement du projet
+
+### TP1 — Expérimentation Machine Learning
+
+- [x] Récupération du dataset
+- [x] Exploration des données
+- [x] Prétraitement
+- [x] Entraînement Random Forest V1
+- [x] Entraînement Random Forest V2
+- [x] Entraînement Random Forest V3
+- [x] Comparaison des modèles
+- [x] Sélection du meilleur modèle
+- [x] Sauvegarde avec Joblib
+
+Documentation détaillée : [TP1](docs/TP1.md)
