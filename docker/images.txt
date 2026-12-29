@@ -1,0 +1,2 @@
+GHCR: ghcr.io/sarra-ibn-hadj-mohamed/mlops-predictive-maintenance:v1
+Docker Hub: sarrahaj/mlops-predictive-maintenance:v1
