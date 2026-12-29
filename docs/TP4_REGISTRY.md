@@ -84,3 +84,68 @@ MLflow conserve le pipeline entraîné, ses métadonnées et les informations n�
 L'utilisation de MLflow Model Registry permet de centraliser la gestion des modèles, d'assurer leur traçabilité et de faciliter leur versionnage.
 
 Le modèle Random Forest V3 enregistré constitue la base des prochaines étapes de gestion des alias, de chargement et de déploiement avec FastAPI.
+
+## 9. Gestion des versions du modèle
+
+Afin de démontrer le fonctionnement du versionnage dans MLflow Model Registry, deux modèles issus des expérimentations du TP3 sont enregistrés sous le même nom `predictive-maintenance-model`.
+
+| Version Registry | Version d'entraînement | F1-score | Rôle |
+|---|---|---|---|
+| 1 | Random Forest V3 | 0.5904 | Champion |
+| 2 | Random Forest V2 | 0.3948 | Challenger |
+
+Aucun nouvel entraînement n'a été effectué. Les pipelines existants ont été récupérés depuis MLflow Tracking.
+
+![Versions du modèle](screenshots/tp4/09_model_versions.png)
+
+## 10. Gestion des alias
+
+Les alias permettent de référencer une version du modèle à l'aide d'un nom symbolique, indépendamment de son numéro de version.
+
+### 10.1. Alias champion
+
+L'alias `champion` est attribué au modèle Random Forest V3, car il possède le meilleur F1-score parmi les modèles sélectionnés.
+
+URI du modèle :
+
+`models:/predictive-maintenance-model@champion`
+
+![Alias champion](screenshots/tp4/10_champion_alias.png)
+
+### 10.2. Alias challenger
+
+L'alias `challenger` est attribué au modèle Random Forest V2, qui représente un modèle candidat.
+
+URI du modèle :
+
+`models:/predictive-maintenance-model@challenger`
+
+![Alias challenger](screenshots/tp4/11_challenger_alias.png)
+
+## 11. Déplacement d'un alias et rollback
+
+Le script `registry/deplacer_alias.py` permet de gérer les versions et les alias du modèle.
+
+Une simulation est réalisée avec un alias temporaire `demo` :
+
+1. Attribution de l'alias à la version 1.
+2. Déplacement de l'alias vers la version 2.
+3. Retour de l'alias vers la version 1.
+4. Suppression de l'alias temporaire.
+
+Cette simulation démontre le mécanisme de promotion et de rollback sans modifier l'alias champion officiel.
+
+![Exécution du script](screenshots/tp4/08_alias_execution.png)
+
+## 12. Validation finale des alias
+
+La configuration finale du Model Registry est la suivante :
+
+- Champion : Random Forest V3.
+- Challenger : Random Forest V2.
+- Statut des deux versions : READY.
+- Métrique de sélection : F1-score.
+
+![Vérification des alias](screenshots/tp4/12_alias_verification.png)
+
+L'utilisation des alias facilite le déploiement des modèles et permet de changer la version référencée sans modifier le code de chargement du modèle.
