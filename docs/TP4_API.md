@@ -185,3 +185,229 @@ Les endpoints /health et /predict ont été implémentés et soumis à des tests
 La prochaine étape consiste à réaliser les tests détaillés avec Swagger UI.
 
 Responsable : Sarra (P1).
+
+## 15. Tests détaillés de l'API avec Swagger UI
+
+### 15.1. Objectif
+
+Cette étape a pour objectif de vérifier le fonctionnement de l'API REST de maintenance prédictive développée avec FastAPI.
+
+Les tests portent sur la disponibilité du service, la génération des prédictions, la reproductibilité du modèle champion et la validation des données d'entrée.
+
+### 15.2. Lancement du serveur
+
+Le serveur FastAPI est lancé depuis la racine du projet avec la commande suivante :
+
+```cmd
+python -m uvicorn api.app:app --host 127.0.0.1 --port 8000
+```
+
+La documentation Swagger UI est accessible à l'adresse :
+
+http://127.0.0.1:8000/docs
+
+![Interface Swagger](screenshots/tp4/38_swagger_overview.png)
+
+### 15.3. Vérification de la disponibilité du service
+
+L'endpoint GET /health permet de vérifier que le service de prédiction est disponible.
+
+La réponse attendue est :
+
+```json
+{
+    "status": "ok"
+}
+```
+
+Code HTTP obtenu : [À compléter]
+
+![Health check](screenshots/tp4/39_swagger_health_200.png)
+
+### 15.4. Préparation des données de test
+
+Les exemples de référence proviennent du fichier prediction_examples.json exporté par Mohamed pendant l'étape de préparation du modèle champion.
+
+Les variables originales sont converties vers les noms attendus par le schéma PredictionInput.
+
+Cette approche permet de comparer les résultats de l'API avec ceux du pipeline original sans effectuer de nouvel entraînement.
+
+![Exemples de reference](screenshots/tp4/40_swagger_reference_examples.png)
+
+### 15.5. Test de prédiction normale
+
+Une requête valide correspondant à une prédiction de classe 0 est envoyée à l'endpoint POST /predict.
+
+Résultats obtenus :
+
+- Code HTTP : [À compléter]
+- Classe prédite : [À compléter]
+- Probabilité de panne : [À compléter]
+- Version du modèle : [À compléter]
+- Version Registry : [À compléter]
+
+La classe 0 signifie qu'aucune panne n'est prédite par le modèle.
+
+![Prediction classe 0](screenshots/tp4/41_swagger_prediction_class_0.png)
+
+### 15.6. Test de prédiction de panne
+
+Une requête valide correspondant à une prédiction de classe 1 est envoyée à l'endpoint POST /predict.
+
+Résultats obtenus :
+
+- Code HTTP : [À compléter]
+- Classe prédite : [À compléter]
+- Probabilité de panne : [À compléter]
+- Version du modèle : [À compléter]
+- Version Registry : [À compléter]
+
+La classe 1 signifie qu'une panne est prédite par le modèle.
+
+Le code HTTP attendu reste 200, car la prédiction est réalisée correctement.
+
+![Prediction classe 1](screenshots/tp4/42_swagger_prediction_class_1.png)
+
+### 15.7. Validation de la reproductibilité
+
+Les quatre exemples de référence sont soumis à l'API.
+
+Les classes prédites et les probabilités retournées par Swagger sont comparées aux résultats exportés par Mohamed.
+
+[Insérer le tableau de comparaison des quatre prédictions.]
+
+Cette comparaison permet de vérifier que l'intégration du pipeline dans FastAPI conserve le comportement du modèle original.
+
+### 15.8. Tests des erreurs de validation
+
+Plusieurs requêtes invalides sont utilisées pour vérifier les contraintes définies avec Pydantic.
+
+#### Type de produit invalide
+
+Le type de produit doit appartenir aux catégories L, M ou H.
+
+![Type invalide](screenshots/tp4/43_swagger_invalid_type_422.png)
+
+#### Valeurs numériques négatives
+
+Les contraintes numériques permettent de refuser les valeurs négatives non autorisées.
+
+![Valeurs negatives](screenshots/tp4/44_swagger_negative_values_422.png)
+
+#### Champ obligatoire manquant
+
+L'absence d'une variable obligatoire doit entraîner une erreur de validation.
+
+![Champ manquant](screenshots/tp4/45_swagger_missing_field_422.png)
+
+#### Type de donnée incorrect
+
+Le mode strict de Pydantic permet de refuser les types de données incompatibles.
+
+![Type incorrect](screenshots/tp4/46_swagger_invalid_datatype_422.png)
+
+#### Champ supplémentaire
+
+Les variables non définies dans le schéma PredictionInput sont refusées.
+
+![Champ supplementaire](screenshots/tp4/47_swagger_extra_field_422.png)
+
+#### Valeur décimale pour un entier
+
+Les variables définies comme entiers doivent respecter leur type.
+
+![Entier invalide](screenshots/tp4/48_swagger_invalid_integer_422.png)
+
+#### Corps JSON vide
+
+Une requête vide doit être refusée en raison de l'absence des six variables obligatoires.
+
+![JSON vide](screenshots/tp4/49_swagger_empty_body_422.png)
+
+### 15.9. Tableau récapitulatif des tests
+
+[Insérer le tableau des dix tests Swagger avec les codes HTTP réellement obtenus.]
+
+### 15.10. Documentation automatique
+
+FastAPI génère automatiquement une documentation interactive à partir des endpoints et des schémas Pydantic.
+
+Les interfaces disponibles sont :
+
+- Swagger UI : /docs
+- ReDoc : /redoc
+- OpenAPI : /openapi.json
+
+![Schemas Pydantic](screenshots/tp4/50_swagger_schemas.png)
+
+![Validation OpenAPI](screenshots/tp4/51_openapi_validation.png)
+
+![Documentation ReDoc](screenshots/tp4/52_redoc_documentation.png)
+
+### 15.11. Vérification des logs
+
+Les logs du serveur permettent de suivre les requêtes reçues, les prédictions réalisées et les erreurs de validation.
+
+![Logs FastAPI](screenshots/tp4/53_fastapi_server_logs.png)
+
+### 15.12. Conclusion
+
+Les tests manuels réalisés avec Swagger UI permettent d'évaluer le fonctionnement des endpoints /health et /predict, la validation des données d'entrée et la reproductibilité du modèle champion.
+
+Nombre de tests conformes : [À compléter] / 10.
+
+Nombre de prédictions conformes aux références : [À compléter] / 4.
+
+La prochaine étape consiste à automatiser ces vérifications à l'aide de Pytest et de scripts de test HTTP.
+
+Responsable : Sarra (P1).
+
+## 16. Tests automatisés de l'API
+
+Les tests automatisés permettent de vérifier le fonctionnement de l'API REST et la reproductibilité du modèle champion Random Forest V3.
+
+### 16.1. Outils utilisés
+
+- Pytest
+- FastAPI TestClient
+- Requests
+
+### 16.2. Scénarios essentiels
+
+Les principaux scénarios de validation sont :
+
+- Vérification de la disponibilité de l'API avec GET /health.
+- Prédiction de fonctionnement sans panne.
+- Prédiction de panne industrielle.
+- Comparaison avec les prédictions de référence du modèle champion.
+- Validation des données incorrectes avec le code HTTP 422.
+- Validation des champs obligatoires.
+
+### 16.3. Exécution des tests HTTP
+
+Le serveur FastAPI est démarré avec la commande :
+
+```cmd
+python -m uvicorn api.app:app --host 127.0.0.1 --port 8000
+```
+
+Les tests HTTP sont exécutés avec :
+
+```cmd
+python test_api.py
+```
+
+### 16.4. Résultats
+
+- Nombre de tests HTTP : 7
+- Tests réussis : [Résultat obtenu]
+- Tests échoués : [Résultat obtenu]
+- Taux de réussite : [Résultat obtenu]
+
+![Tests HTTP Requests](screenshots/tp4/58_requests_http_tests.png)
+
+### 16.5. Conclusion
+
+Les tests essentiels permettent de vérifier la disponibilité du service, la validation des données d'entrée et la conformité des prédictions avec le modèle champion exporté depuis MLflow Model Registry.
+
+Responsable : Sarra (P1).
