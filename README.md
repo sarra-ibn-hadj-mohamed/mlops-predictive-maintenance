@@ -280,3 +280,198 @@ Les scénarios principaux concernent la disponibilité de l'API, les prédiction
 ### 11. Prochaine étape
 
 Conteneurisation de l'API avec Docker et orchestration des services avec Docker Compose (TP5).
+
+
+## TP5 — Docker et Docker Compose
+
+### 1. Objectif
+
+Conteneuriser notre API de maintenance prédictive afin de
+garantir un environnement reproductible et de simplifier
+son déploiement.
+
+Le modèle Random Forest V3 sélectionné pendant le TP3
+est réutilisé sans réentraînement.
+
+### 2. Technologies utilisées
+
+- Docker et Docker Compose
+- Python 3.13
+- FastAPI et Uvicorn
+- MLflow 3.19.0
+- SQLite
+- GitHub Container Registry (GHCR)
+- Docker Hub
+
+### 3. Fichiers principaux
+
+| Fichier | Rôle |
+|---|---|
+| docker/Dockerfile | Construction de l'image Docker |
+| .dockerignore | Exclusion des fichiers inutiles |
+| docker/docker-compose.yml | Orchestration de FastAPI et MLflow |
+| docker/images.txt | Références des images publiées |
+| api/model_service.py | Chargement local ou distant du modèle |
+| registry/register_docker_model.py | Enregistrement du champion dans MLflow Docker |
+| test_api.py | Validation des endpoints de l'API |
+
+### 4. Construction de l'image Docker
+
+Le modèle champion exporté pendant le TP4 doit être
+disponible dans api/model/champion_model.joblib.
+
+Depuis la racine du projet :
+
+```cmd
+docker build -f docker/Dockerfile -t mlops-predictive-maintenance:v1 .
+```
+
+### 5. Exécution de l'API seule
+
+```cmd
+docker run -d --name predictive-maintenance-api -p 127.0.0.1:8000:8000 mlops-predictive-maintenance:v1
+```
+
+L'API charge le modèle Joblib local intégré dans l'image.
+
+- Swagger : http://127.0.0.1:8000/docs
+- Health : http://127.0.0.1:8000/health
+
+Validation :
+
+```cmd
+python test_api.py
+```
+
+Arrêt du conteneur :
+
+```cmd
+docker stop predictive-maintenance-api
+docker rm predictive-maintenance-api
+```
+
+### 6. Publication de l'image Docker
+
+L'image Docker a été publiée sur deux registres :
+
+- GHCR :
+  ghcr.io/sarra-ibn-hadj-mohamed/mlops-predictive-maintenance:v1
+
+- Docker Hub :
+  sarrahaj/mlops-predictive-maintenance:v1
+
+Les références sont conservées dans docker/images.txt.
+
+### 7. Architecture Docker Compose
+
+Docker Compose orchestre deux services :
+
+- api : API FastAPI accessible sur le port 8000.
+- mlflow : serveur MLflow accessible sur le port 5000.
+
+Les deux services communiquent via le réseau interne Docker.
+
+L'API utilise les variables d'environnement suivantes :
+
+- MLFLOW_TRACKING_URI=http://mlflow:5000
+- MODEL_URI=models:/predictive-maintenance-model@champion
+
+Le volume mlflow_data conserve la base SQLite et les
+artefacts du serveur MLflow.
+
+### 8. Démarrage de Docker Compose
+
+Les commandes suivantes supposent que l'image Docker
+locale mlops-predictive-maintenance:v1 est disponible.
+
+Démarrer uniquement MLflow :
+
+```cmd
+docker compose -f docker/docker-compose.yml up -d --no-build mlflow
+```
+
+Attendre que le service soit healthy.
+
+Enregistrer le modèle champion existant dans le Registry :
+
+```cmd
+python registry/register_docker_model.py
+```
+
+Démarrer les deux services :
+
+```cmd
+docker compose -f docker/docker-compose.yml up -d --no-build
+```
+
+Vérifier leur état :
+
+```cmd
+docker compose -f docker/docker-compose.yml ps
+```
+
+### 9. Modèle déployé
+
+| Caractéristique | Valeur |
+|---|---|
+| Algorithme | Random Forest |
+| Version d'entraînement | V3 |
+| Registered Model | predictive-maintenance-model |
+| Version Registry | 1 |
+| Alias | champion |
+| n_estimators | 150 |
+| max_depth | 10 |
+| F1-score | 0.5904 |
+| Accuracy | 0.9660 |
+| ROC-AUC | 0.9652 |
+
+Les métriques proviennent des expérimentations précédentes.
+Aucun nouvel entraînement n'a été effectué pendant le TP5.
+
+### 10. Validation de l'API
+
+```cmd
+curl.exe http://127.0.0.1:8000/health
+python test_api.py
+```
+
+Résultats :
+
+- Chargement du modèle champion depuis MLflow : réussi.
+- Tests API : 7/7 réussis.
+- Taux de réussite : 100 %.
+
+### 11. Persistance des données MLflow
+
+```cmd
+docker compose -f docker/docker-compose.yml down
+docker compose -f docker/docker-compose.yml up -d --no-build
+```
+
+Après la recréation des conteneurs, le modèle champion,
+son alias et ses artefacts restent disponibles.
+
+Les sept tests API réussissent sans réenregistrement
+ni réentraînement du modèle.
+
+L'option -v ne doit pas être utilisée avec docker compose
+down, car elle supprimerait le volume persistant.
+
+### 12. Répartition du travail
+
+| Membre | Travail réalisé |
+|---|---|
+| Sarra P1 | Configuration API, Dockerfile, construction, tests et publication de l'image Docker |
+| Mohamed P2 | Docker Compose, Registry MLflow Docker, validation, persistance et documentation |
+
+### 13. Conclusion
+
+Le TP5 a permis de conteneuriser notre API et de mettre
+en place un environnement composé de FastAPI et MLflow.
+
+Le modèle champion est accessible depuis le Registry
+MLflow et les données sont conservées grâce à un volume
+persistant.
+
+Cette architecture prépare le projet à l'automatisation
+CI/CD du TP6.
