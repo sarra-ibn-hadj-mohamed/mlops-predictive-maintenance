@@ -1,0 +1,69 @@
+
+services:
+
+  # Service MLflow Tracking et Model Registry
+  mlflow:
+
+    image: mlops-predictive-maintenance:v1
+
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+
+    container_name: predictive-maintenance-mlflow
+
+    command:
+      - mlflow
+      - server
+      - --host
+      - "0.0.0.0"
+      - --port
+      - "5000"
+      - --backend-store-uri
+      - sqlite:////mlflow-data/mlflow.db
+      - --serve-artifacts
+      - --artifacts-destination
+      - /mlflow-data/artifacts
+      - --allowed-hosts
+      - "mlflow:5000,localhost:5000,127.0.0.1:5000"
+
+    ports:
+      - "127.0.0.1:5000:5000"
+
+    volumes:
+      - mlflow_data:/mlflow-data
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health')"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+
+  # Service FastAPI
+  api:
+
+    image: mlops-predictive-maintenance:v1
+
+    container_name: predictive-maintenance-api
+
+    ports:
+      - "127.0.0.1:8000:8000"
+
+    environment:
+      MODEL_URI: "models:/predictive-maintenance-model@champion"
+      MLFLOW_TRACKING_URI: "http://mlflow:5000"
+
+    depends_on:
+      mlflow:
+        condition: service_healthy
+
+
+# Volume persistant MLflow
+volumes:
+  mlflow_data:

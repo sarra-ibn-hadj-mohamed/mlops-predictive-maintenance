@@ -1,0 +1,57 @@
+
+# Git
+.git
+.gitignore
+.github
+
+# Environnements virtuels
+.venv
+.venv*
+venv
+env
+
+# Cache Python
+**/__pycache__
+**/*.pyc
+**/*.pyo
+.pytest_cache
+.ipynb_checkpoints
+
+# IDE
+.vscode
+.idea
+
+# Donnees et entrainement
+data/
+notebooks/
+training/
+
+# MLflow local
+mlruns/
+mlartifacts/
+mlflow.db
+mlflow.db-*
+
+# Documentation et tests
+docs/
+tests/
+reports/
+test_api.py
+pytest.ini
+requirements-dev.txt
+README.md
+
+# Archives
+*.zip
+*.tar
+*.tar.gz
+
+# Configuration sensible
+.env
+.env.*
+*.pem
+*.key
+
+# Fichiers temporaires
+*.log
+*.tmp
