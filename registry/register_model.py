@@ -118,7 +118,7 @@ def register_best_model():
 
     # URI du modele enregistre pendant le TP3
 
-    model_uri = f"runs:/{run_id}/model"
+    model_uri = "models:/predictive-maintenance-model/1"
 
     print(f"\nModel URI : {model_uri}")
 
