@@ -149,3 +149,67 @@ La configuration finale du Model Registry est la suivante :
 ![Vérification des alias](screenshots/tp4/12_alias_verification.png)
 
 L'utilisation des alias facilite le déploiement des modèles et permet de changer la version référencée sans modifier le code de chargement du modèle.
+
+
+## 13. Chargement du modèle champion
+
+Le script `registry/load_champion.py` permet de charger automatiquement le modèle associé à l'alias `champion` dans MLflow Model Registry.
+
+L'URI utilisée est :
+
+`models:/predictive-maintenance-model@champion`
+
+Cette méthode permet de charger le modèle officiellement sélectionné sans spécifier directement son numéro de version.
+
+![Chargement du champion](screenshots/tp4/13_champion_loading.png)
+
+## 14. Validation du pipeline
+
+Le modèle chargé correspond au pipeline Scikit-learn de Random Forest V3.
+
+Les vérifications réalisées concernent :
+
+- La présence du pipeline complet.
+- La présence du prétraitement.
+- Le type du classificateur.
+- Le nombre d'arbres : 150.
+- La profondeur maximale : 10.
+- Les six variables d'entrée.
+- Les classes de sortie : 0 et 1.
+
+![Validation du pipeline](screenshots/tp4/14_pipeline_validation.png)
+
+## 15. Réalisation des prédictions
+
+Quatre observations du dataset AI4I 2020 sont sélectionnées avec une graine aléatoire fixe :
+
+- Deux observations sans panne.
+- Deux observations avec panne.
+
+Le modèle génère les classes prédites ainsi que les probabilités estimées de panne.
+
+Les méthodes `predict()` et `predict_proba()` sont utilisées pour vérifier le fonctionnement du pipeline.
+
+Ce test fonctionnel ne constitue pas une nouvelle évaluation des performances du modèle.
+
+![Prédictions du champion](screenshots/tp4/15_champion_predictions.png)
+
+## 16. Comparaison avec le modèle source
+
+Les prédictions du modèle chargé depuis MLflow Model Registry sont comparées aux prédictions du modèle source enregistré pendant le TP3.
+
+Les classes prédites sont identiques et les probabilités sont égales à la tolérance numérique près.
+
+Cette vérification confirme la cohérence du comportement du modèle après son enregistrement dans le Registry sur les observations sélectionnées.
+
+![Comparaison avec le modèle source](screenshots/tp4/16_source_model_comparison.png)
+
+## 17. Validation finale du champion
+
+Le modèle Random Forest V3 associé à l'alias `champion` a été chargé et validé avec succès.
+
+Les vérifications du pipeline, des prédictions, des probabilités et de la cohérence avec le modèle source ont été réalisées.
+
+![Validation finale](screenshots/tp4/17_champion_final_validation.png)
+
+Le modèle est prêt pour l'étape suivante, qui consiste à exporter le pipeline afin de préparer son intégration dans l'API FastAPI.
