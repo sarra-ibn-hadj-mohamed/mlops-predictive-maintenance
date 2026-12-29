@@ -53,3 +53,96 @@ Python, Scikit-learn, Pandas, Git, GitHub, MLflow, FastAPI, Pytest, Docker, GitH
 - [x] Sauvegarde avec Joblib
 
 Documentation détaillée : [TP1](docs/TP1.md)
+
+
+
+## TP3 — MLflow Tracking
+
+### Objectif
+
+Intégrer MLflow pour assurer le suivi, la comparaison et la reproductibilité des expérimentations Machine Learning du projet de maintenance prédictive.
+
+### Installation des dépendances
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+### Exécution des expérimentations
+
+Pour entraîner une version particulière :
+
+```bash
+python training/train.py --version V1
+python training/train.py --version V2
+python training/train.py --version V3
+```
+
+Pour entraîner les trois versions :
+
+```bash
+python training/train.py --version all
+```
+
+### Lancement de MLflow UI
+
+```bash
+mlflow ui --backend-store-uri sqlite:///mlflow.db --host 127.0.0.1 --port 5001
+```
+
+Interface : http://127.0.0.1:5001
+
+Nom de l'expérience : `predictive-maintenance`
+
+### Résultats
+
+| Version | Accuracy | Precision | Recall | F1-score | ROC-AUC |
+|---|---:|---:|---:|---:|---:|
+| V1 | 0.8565 | 0.1808 | 0.9118 | 0.3017 | 0.9429 |
+| V2 | 0.9065 | 0.2531 | 0.8971 | 0.3948 | 0.9534 |
+| V3 | 0.9660 | 0.5000 | 0.7206 | 0.5904 | 0.9652 |
+
+### Meilleur modèle
+
+Random Forest V3 est sélectionné selon le F1-score.
+
+- Nombre d'arbres : 150
+- Profondeur maximale : 10
+- F1-score : 0.5904
+- ROC-AUC : 0.9652
+
+### Sélection automatique du meilleur modèle
+
+```bash
+python training/select_best_run.py
+```
+
+### Rechargement et validation
+
+```bash
+python training/load_best_model.py
+```
+
+Ces deux scripts nécessitent que les trois expérimentations soient disponibles dans la base MLflow locale.
+
+### Documentation
+
+- [Documentation du TP3](docs/TP3.md)
+- [Sélection du meilleur modèle](docs/MODEL_SELECTION.md)
+- [Questions de réflexion](docs/REFLEXION.md)
+
+### Stockage des résultats
+
+La base `mlflow.db` et les artefacts MLflow sont conservés localement et exclus du suivi Git.
+
+Pour reproduire les résultats sur un autre ordinateur, il faut installer les dépendances et exécuter les trois expérimentations.
+
+### Avancement du projet
+
+- [x] TP1 — Développement du modèle Machine Learning
+- [x] TP2 — Notions de Git et GitHub
+- [x] TP3 — MLflow Tracking
+- [ ] TP4 — Model Registry et API FastAPI
+- [ ] TP5 — Docker et Docker Compose
+- [ ] TP6 — CI/CD
+- [ ] TP7 — Kubernetes (bonus)

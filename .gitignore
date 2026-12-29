@@ -37,3 +37,12 @@ api/model/*
 
 # Logs
 *.log
+
+
+# MLflow Tracking
+mlruns/
+mlartifacts/
+mlflow.db
+mlflow.db-shm
+mlflow.db-wal
+mlflow.db-journal
