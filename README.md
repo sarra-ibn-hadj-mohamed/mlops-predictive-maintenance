@@ -669,22 +669,34 @@ La publication GitHub Actions est validée.
 La publication Jenkins sera validée après la fusion
 finale du Jenkinsfile dans develop.
 
-### 9. Résultats de validation
+La publication automatique des images Docker sur GHCR
+a été validée avec les deux solutions CI/CD :
 
-| Vérification | Résultat |
-|---|---|
-| Entraînement automatique V3 | Validé |
-| Quatre tests pytest | Validés |
-| GitHub Actions | Validé |
-| Validation rouge/vert | Validée |
-| Construction Docker | Validée |
-| Publication GHCR par GitHub Actions | Validée |
-| API depuis l'image GHCR | Validée |
-| Pipeline Jenkins dans Blue Ocean | Validé |
-| Webhook ping HTTP 200 | Validé |
-| Webhook push HTTP 200 | Validé |
-| Déclenchement automatique Jenkins | Validé |
-| Publication GHCR par Jenkins | En attente de la fusion finale |
+- GitHub Actions : `latest`
+- Jenkins : `jenkins-1`
+
+Le pipeline Jenkins a été déclenché automatiquement
+par un push sur la branche develop.
+
+Les cinq stages du pipeline sont validés :
+
+- Installer.
+- Entrainer.
+- Tests.
+- Image Docker.
+- Publier sur GHCR.
+
+L'image Docker publiée par Jenkins a été téléchargée
+et exécutée avec succès.
+
+L'intégrité SHA-256 du modèle Random Forest V3 est validée.
+L'endpoint /health retourne HTTP 200.
+
+Les sept tests HTTP ont été validés avec les références
+correspondant au modèle généré par le pipeline CI/CD.
+
+Résultat final : 7/7 tests réussis (100 %).
+
 
 ### 10. Sécurité
 
@@ -699,6 +711,30 @@ Le montage du socket Docker donne des privilèges importants
 à Jenkins et doit être réservé aux environnements de confiance.
 
 Le tunnel ngrok est arrêté après les validations.
+
+
+### 9. Résultats de validation
+
+
+| Vérification | Résultat |
+|---|---|
+| Entraînement automatique V3 | Validé |
+| Quatre tests pytest | Validés |
+| GitHub Actions | Validé |
+| Validation rouge/vert | Validée |
+| Construction Docker | Validée |
+| Publication GHCR par GitHub Actions | Validée |
+| API depuis l'image GHCR | Validée |
+| Pipeline Jenkins dans Blue Ocean | Validé |
+| Webhook ping HTTP 200 | Validé |
+| Webhook push HTTP 200 | Validé |
+| Déclenchement automatique Jenkins | Validé |
+| Publication GHCR par Jenkins | Validée |
+| Image Docker jenkins-1 | Validée |
+| Intégrité SHA-256 du modèle | Validée |
+| Tests HTTP de l'image Jenkins | 7/7 - 100 % |
+
+
 
 ### 11. Répartition du travail
 
