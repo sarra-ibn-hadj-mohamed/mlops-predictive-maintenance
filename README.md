@@ -475,3 +475,235 @@ persistant.
 
 Cette architecture prépare le projet à l'automatisation
 CI/CD du TP6.
+
+
+
+---
+
+## TP6 — Intégration et livraison continues (CI/CD)
+
+### 1. Objectif
+
+Automatiser l'entraînement du modèle de maintenance prédictive,
+les tests de l'API FastAPI, la construction de l'image Docker
+et sa publication sur GitHub Container Registry (GHCR).
+
+Deux solutions CI/CD sont utilisées :
+
+- GitHub Actions.
+- Jenkins avec Docker, Blue Ocean, ngrok et webhook GitHub.
+
+### 2. Architecture de la chaîne CI/CD
+
+```mermaid
+flowchart TD
+    A[Developpeurs Sarra et Mohamed] --> B[Git push]
+    B --> C[Depot GitHub]
+
+    C --> D[GitHub Actions]
+    C --> E[Webhook GitHub]
+    E --> F[Ngrok HTTPS]
+    F --> G[Jenkins]
+
+    D --> H[Installation Python 3.13]
+    G --> H
+
+    H --> I[Entrainement Random Forest V3]
+    I --> J[Tests automatiques pytest]
+    J --> K{Tests reussis ?}
+
+    K -->|Non| L[Arret du pipeline]
+    K -->|Oui| M[Construction image Docker]
+
+    M --> N{Branche develop ?}
+    N -->|Non| O[Fin du pipeline]
+    N -->|Oui| P[Publication GHCR]
+
+    P --> Q[Docker Pull]
+    Q --> R[Conteneur FastAPI]
+    R --> S[Health et Predict]
+```
+
+### 3. Préparation automatique du modèle
+
+Le script `ci/entrainer_ci.py` permet de préparer automatiquement
+le modèle Random Forest V3 dans un environnement CI.
+
+Configuration du modèle :
+
+- Algorithme : RandomForestClassifier.
+- Nombre d'arbres : 150.
+- Profondeur maximale : 10.
+- Nombre de variables d'entrée : 6.
+- Dataset : AI4I 2020 Predictive Maintenance.
+
+Le modèle est généré automatiquement pendant le pipeline.
+Le fichier Joblib n'est pas stocké dans Git.
+
+Commande :
+
+```bash
+python ci/entrainer_ci.py
+```
+
+### 4. Tests automatiques
+
+Le fichier `tests/test_ci.py` utilise pytest et FastAPI TestClient.
+
+Les quatre tests vérifient :
+
+1. Le fonctionnement de l'endpoint /health.
+2. La prédiction pour une machine normale.
+3. La prédiction pour une machine en panne.
+4. Le rejet des données invalides.
+
+Commande :
+
+```bash
+python -m pytest tests/test_ci.py -v
+```
+
+Résultat : les quatre tests ont été validés.
+
+### 5. GitHub Actions
+
+Le workflow est défini dans :
+
+`.github/workflows/ci.yml`
+
+Il automatise :
+
+- L'installation des dépendances.
+- L'entraînement du modèle.
+- L'exécution des tests pytest.
+- La construction de l'image Docker.
+- La publication sur GHCR depuis develop.
+
+La validation rouge/vert a permis de vérifier qu'un échec
+des tests bloque la construction et la publication de l'image.
+
+Image publiée :
+
+`ghcr.io/sarra-ibn-hadj-mohamed/mlops-predictive-maintenance:latest`
+
+La publication et le démarrage du conteneur ont été validés.
+L'API répond correctement sur /health.
+
+### 6. Jenkins
+
+Jenkins est exécuté dans un conteneur Docker.
+
+Fichiers de configuration :
+
+- `jenkins/Dockerfile`
+- `jenkins/plugins.txt`
+- `jenkins/docker-compose.yml`
+- `Jenkinsfile`
+
+Démarrage :
+
+```bash
+docker compose -f jenkins/docker-compose.yml up -d --build
+```
+
+Interfaces locales :
+
+- Jenkins : http://localhost:8081/
+- Blue Ocean : http://localhost:8081/blue
+
+Le Jenkinsfile contient cinq stages :
+
+1. Installer.
+2. Entrainer.
+3. Tests.
+4. Image Docker.
+5. Publier sur GHCR.
+
+Python 3.13 est utilisé dans un conteneur dédié afin
+de garantir la compatibilité des dépendances du projet.
+
+Le pipeline multibranche est configuré pour détecter
+les branches autorisées contenant un Jenkinsfile.
+
+La publication GHCR est exécutée uniquement sur develop.
+
+### 7. Déclenchement automatique par webhook
+
+Ngrok permet de rendre Jenkins temporairement accessible
+depuis GitHub via un tunnel HTTPS.
+
+Commande :
+
+```bash
+ngrok http 8081
+```
+
+Configuration du webhook :
+
+- Payload URL : https://ADRESSE-NGROK/github-webhook/
+- Content-Type : application/json.
+- Événement : push.
+- Vérification SSL : activée.
+
+Le déclenchement automatique a été validé par un commit
+vide suivi d'un git push.
+
+Les événements ping et push ont reçu une réponse HTTP 200.
+
+Jenkins a automatiquement exécuté le pipeline sans
+intervention manuelle.
+
+### 8. Publication des images Docker
+
+GitHub Container Registry :
+
+`ghcr.io/sarra-ibn-hadj-mohamed/mlops-predictive-maintenance`
+
+Tags utilisés :
+
+- `latest` : publication par GitHub Actions.
+- `jenkins-<BUILD_NUMBER>` : publication par Jenkins.
+
+La publication GitHub Actions est validée.
+
+La publication Jenkins sera validée après la fusion
+finale du Jenkinsfile dans develop.
+
+### 9. Résultats de validation
+
+| Vérification | Résultat |
+|---|---|
+| Entraînement automatique V3 | Validé |
+| Quatre tests pytest | Validés |
+| GitHub Actions | Validé |
+| Validation rouge/vert | Validée |
+| Construction Docker | Validée |
+| Publication GHCR par GitHub Actions | Validée |
+| API depuis l'image GHCR | Validée |
+| Pipeline Jenkins dans Blue Ocean | Validé |
+| Webhook ping HTTP 200 | Validé |
+| Webhook push HTTP 200 | Validé |
+| Déclenchement automatique Jenkins | Validé |
+| Publication GHCR par Jenkins | En attente de la fusion finale |
+
+### 10. Sécurité
+
+Les jetons GitHub et ngrok ne sont jamais enregistrés
+dans le dépôt Git.
+
+Les identifiants GitHub sont stockés dans Jenkins Credentials.
+
+Le webhook sans secret est limité à l'environnement pédagogique.
+
+Le montage du socket Docker donne des privilèges importants
+à Jenkins et doit être réservé aux environnements de confiance.
+
+Le tunnel ngrok est arrêté après les validations.
+
+### 11. Répartition du travail
+
+| Membre | Travail réalisé |
+|---|---|
+| Sarra P1 | Entraînement CI, tests pytest, GitHub Actions et publication GHCR |
+| Mohamed P2 | Jenkins, Jenkinsfile, Blue Ocean, ngrok, webhook et documentation |
+| Binôme | Préparation de l'environnement et intégration finale |
