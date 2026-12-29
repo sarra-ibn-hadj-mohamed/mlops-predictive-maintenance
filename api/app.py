@@ -101,7 +101,7 @@ def health(request: Request):
         )
 
     return HealthResponse(
-        status="ok"
+        status="ko"
     )
 
 
