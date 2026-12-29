@@ -1,0 +1,64 @@
+{
+    "project": "predictive-maintenance",
+    "dataset": "AI4I 2020",
+    "registered_model_name": "predictive-maintenance-model",
+    "registry_version": "1",
+    "training_version": "V3",
+    "alias_at_export": "champion",
+    "source_run_id": "91a91742ecff4665a6bfe39209b19480",
+    "source_model_uri": "models:/predictive-maintenance-model/1",
+    "algorithm": "RandomForestClassifier",
+    "model_type": "sklearn.pipeline.Pipeline",
+    "hyperparameters": {
+        "n_estimators": 150,
+        "max_depth": 10
+    },
+    "metrics": {
+        "f1_score": 0.5904,
+        "accuracy": 0.966,
+        "roc_auc": 0.9652
+    },
+    "number_of_features": 6,
+    "feature_names": [
+        "Type",
+        "Air temperature [K]",
+        "Process temperature [K]",
+        "Rotational speed [rpm]",
+        "Torque [Nm]",
+        "Tool wear [min]"
+    ],
+    "feature_dtypes": {
+        "Type": "str",
+        "Air temperature [K]": "float64",
+        "Process temperature [K]": "float64",
+        "Rotational speed [rpm]": "int64",
+        "Torque [Nm]": "float64",
+        "Tool wear [min]": "int64"
+    },
+    "classes": [
+        0,
+        1
+    ],
+    "class_labels": {
+        "0": "Aucune panne predite",
+        "1": "Panne predite"
+    },
+    "environment": {
+        "python": "3.13.14",
+        "scikit-learn": "1.9.1",
+        "numpy": "2.4.6",
+        "pandas": "3.1.2",
+        "scipy": "1.18.1",
+        "joblib": "1.6.0",
+        "threadpoolctl": "3.8.0",
+        "mlflow": "3.19.0"
+    },
+    "export": {
+        "format": "joblib",
+        "filename": "champion_model.joblib",
+        "file_size_bytes": 978641,
+        "sha256": "17e3eeeb0ee2bcb8f74ef60721650252e623062a0806847af926bc3e72e8f0d6",
+        "exported_at": "2026-12-29T13:55:53.417576+00:00",
+        "responsible": "Mohamed P2"
+    }
+}

@@ -1,0 +1,1 @@
+"""API REST pour le projet de maintenance predictive."""

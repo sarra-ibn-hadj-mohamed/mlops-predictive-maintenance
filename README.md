@@ -146,3 +146,137 @@ Pour reproduire les résultats sur un autre ordinateur, il faut installer les d�
 - [ ] TP5 — Docker et Docker Compose
 - [ ] TP6 — CI/CD
 - [ ] TP7 — Kubernetes (bonus)
+
+## TP4 — MLflow Model Registry et API REST FastAPI
+
+### Objectif
+
+L'objectif du TP4 est de gérer les versions du modèle de maintenance prédictive avec MLflow Model Registry et de rendre le meilleur modèle accessible à travers une API REST développée avec FastAPI.
+
+### 1. Modèle champion
+
+| Caractéristique | Valeur |
+|---|---|
+| Dataset | AI4I 2020 Predictive Maintenance |
+| Algorithme | Random Forest |
+| Version d'entraînement | V3 |
+| Nom dans le Registry | predictive-maintenance-model |
+| Version Registry | 1 |
+| Alias | champion |
+| Nombre d'arbres | 150 |
+| Profondeur maximale | 10 |
+| Nombre de variables | 6 |
+
+### 2. Architecture du TP4
+
+```mermaid
+flowchart TD
+    A[Dataset AI4I 2020] --> B[Pretraitement et entrainement]
+    B --> C[MLflow Tracking]
+    C --> D[Selection du meilleur modele V3]
+    D --> E[MLflow Model Registry]
+    E --> F[Alias champion]
+    F --> G[Exportation Joblib]
+    G --> H[API FastAPI]
+    I[Donnees JSON] --> J[Validation Pydantic]
+    J --> H
+    H --> K[Prediction et probabilite de panne]
+    H --> L[Tests API]
+```
+
+### 3. MLflow Model Registry
+
+Le meilleur modèle est enregistré dans MLflow Model Registry.
+
+L'alias champion désigne la version officielle sélectionnée pour le déploiement.
+
+Les scripts principaux sont :
+
+- registry/register_model.py : enregistrement du modèle.
+- registry/deplacer_alias.py : gestion des alias.
+- registry/load_champion.py : chargement du modèle champion.
+- registry/exporter_modele.py : exportation du pipeline.
+- registry/verify_export.py : vérification de l'intégrité et des prédictions.
+
+### 4. Installation des dépendances
+
+```cmd
+.venv\Scripts\activate
+python -m pip install -r requirements-dev.txt -r api/model/requirements-model.txt
+```
+
+Le fichier champion_model.joblib doit être disponible dans le dossier api/model avant le démarrage de l'API.
+
+Ce fichier est obtenu par exportation du modèle champion ou par transfert de l'archive fournie par Mohamed.
+
+### 5. Démarrage de l'API
+
+Depuis la racine du projet :
+
+```cmd
+python -m uvicorn api.app:app --host 127.0.0.1 --port 8000
+```
+
+### 6. Endpoints disponibles
+
+| Méthode | Endpoint | Description |
+|---|---|---|
+| GET | /health | Vérifier la disponibilité du service |
+| POST | /predict | Prédire une panne industrielle |
+| GET | /docs | Documentation Swagger UI |
+| GET | /redoc | Documentation ReDoc |
+
+Swagger UI : http://127.0.0.1:8000/docs
+
+### 7. Exemple de données d'entrée
+
+```json
+{
+    "type": "M",
+    "air_temperature": 298.1,
+    "process_temperature": 308.6,
+    "rotational_speed": 1551,
+    "torque": 42.8,
+    "tool_wear": 0
+}
+```
+
+L'API retourne la classe prédite, le statut de la machine, la probabilité de panne et les informations de version du modèle.
+
+Les classes sont :
+
+- 0 : aucune panne prédite.
+- 1 : panne prédite.
+
+### 8. Tests de l'API
+
+Tests automatisés avec Pytest et FastAPI TestClient :
+
+```cmd
+python -m pytest -v
+```
+
+Tests HTTP avec Requests, lorsque le serveur Uvicorn est actif :
+
+```cmd
+python test_api.py
+```
+
+Les scénarios principaux concernent la disponibilité de l'API, les prédictions, la reproductibilité du modèle et la validation des données incorrectes.
+
+### 9. Répartition du travail
+
+| Membre | Responsabilités |
+|---|---|
+| Mohamed — P2 | Model Registry, gestion des versions et alias, chargement et exportation du modèle champion |
+| Sarra — P1 | Récupération du modèle, développement FastAPI, validation Pydantic, tests et documentation |
+| Sarra et Mohamed | Intégration Git et validation finale |
+
+### 10. Documentation détaillée
+
+- [MLflow Model Registry](docs/TP4_REGISTRY.md)
+- [API REST et tests](docs/TP4_API.md)
+
+### 11. Prochaine étape
+
+Conteneurisation de l'API avec Docker et orchestration des services avec Docker Compose (TP5).

@@ -1,0 +1,111 @@
+=================================================================
+TESTS HTTP - API DE MAINTENANCE PREDICTIVE
+=================================================================
+
+-----------------------------------------------------------------
+GET /health
+-----------------------------------------------------------------
+HTTP : 200
+Reponse : {'status': 'ok'}
+[OK] TEST VALIDE
+
+-----------------------------------------------------------------
+POST /predict - Reference 1
+-----------------------------------------------------------------
+HTTP : 200
+{
+    "prediction": 0,
+    "status": "Aucune panne predite",
+    "failure_probability": 0.01086353902208913,
+    "model_version": "V3",
+    "registry_version": "1"
+}
+[OK] TEST VALIDE
+
+-----------------------------------------------------------------
+POST /predict - Reference 2
+-----------------------------------------------------------------
+HTTP : 200
+{
+    "prediction": 0,
+    "status": "Aucune panne predite",
+    "failure_probability": 0.022961528132704256,
+    "model_version": "V3",
+    "registry_version": "1"
+}
+[OK] TEST VALIDE
+
+-----------------------------------------------------------------
+POST /predict - Reference 3
+-----------------------------------------------------------------
+HTTP : 200
+{
+    "prediction": 1,
+    "status": "Panne predite",
+    "failure_probability": 0.9928762770705785,
+    "model_version": "V3",
+    "registry_version": "1"
+}
+[OK] TEST VALIDE
+
+-----------------------------------------------------------------
+POST /predict - Reference 4
+-----------------------------------------------------------------
+HTTP : 200
+{
+    "prediction": 1,
+    "status": "Panne predite",
+    "failure_probability": 0.9669561584448995,
+    "model_version": "V3",
+    "registry_version": "1"
+}
+[OK] TEST VALIDE
+
+-----------------------------------------------------------------
+POST /predict - Donnees invalides
+-----------------------------------------------------------------
+HTTP : 422
+{
+    "detail": [
+        {
+            "type": "literal_error",
+            "loc": [
+                "body",
+                "type"
+            ],
+            "msg": "Input should be 'L', 'M' or 'H'",
+            "input": "X",
+            "ctx": {
+                "expected": "'L', 'M' or 'H'"
+            }
+        },
+        {
+            "type": "greater_than",
+            "loc": [
+                "body",
+                "air_temperature"
+            ],
+            "msg": "Input should be greater than 0",
+            "input": -298.1,
+            "ctx": {
+                "gt": 0.0
+            }
+        }
+    ]
+}
+[OK] TEST VALIDE
+
+-----------------------------------------------------------------
+POST /predict - Champ manquant
+-----------------------------------------------------------------
+HTTP : 422
+[OK] TEST VALIDE
+
+=================================================================
+RAPPORT FINAL DES TESTS HTTP
+=================================================================
+Nombre total : 7
+Tests reussis : 7
+Tests echoues : 0
+Taux de reussite : 100.00%
+=================================================================

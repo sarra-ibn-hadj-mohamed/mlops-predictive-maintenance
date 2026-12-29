@@ -39,3 +39,39 @@ L'utilisation de Docker dans les prochains TP permettra de standardiser l'enviro
 MLflow complète Git en permettant de suivre non seulement les modifications du code, mais également les expérimentations, les performances et les modèles entraînés.
 
 Cette combinaison améliore la traçabilité, la collaboration et la reproductibilité de notre projet MLOps.
+
+## TP4 — MLflow Model Registry et API REST
+
+### Question 1 : Comment désigner officiellement le modèle à utiliser ?
+
+MLflow Model Registry permet d'enregistrer plusieurs versions d'un modèle et de désigner officiellement celle qui doit être utilisée grâce à un alias.
+
+Dans notre projet, nous avons attribué l'alias champion à la version 1 du modèle predictive-maintenance-model, correspondant au Random Forest V3.
+
+Le modèle peut être identifié avec l'URI suivante :
+
+`models:/predictive-maintenance-model@champion`
+
+Cette approche permet de sélectionner une version officielle sans dépendre directement de son numéro.
+
+### Question 2 : Comment une application peut-elle utiliser le modèle ?
+
+Une application peut utiliser le modèle à travers une API REST développée avec FastAPI.
+
+Elle envoie une requête HTTP POST vers l'endpoint /predict contenant les caractéristiques de la machine au format JSON.
+
+Pydantic vérifie la validité des données avant leur transmission au modèle.
+
+L'API retourne ensuite la classe prédite, la probabilité de panne et les informations de version du modèle.
+
+L'application cliente peut ainsi utiliser le modèle sans connaître son fonctionnement interne.
+
+### Question 3 : Que se passe-t-il quand on change de champion ?
+
+Lorsqu'un nouveau modèle est sélectionné, l'alias champion peut être déplacé vers une autre version dans MLflow Model Registry.
+
+Dans notre projet, puisque l'API utilise une copie locale du modèle exporté, il faut réexporter le nouveau champion, mettre à jour les fichiers du modèle et redémarrer l'API.
+
+Le code de l'API et celui des applications clientes restent inchangés si le nouveau modèle respecte le même contrat d'entrée et de sortie.
+
+Cette approche facilite la mise à jour des modèles et permet de revenir à une version précédente en cas de problème.
