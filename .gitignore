@@ -46,3 +46,15 @@ mlflow.db
 mlflow.db-shm
 mlflow.db-wal
 mlflow.db-journal
+
+# TP4 - Generated model artifacts
+api/model/*.joblib
+api/model/*.pkl
+api/model/*.zip
+
+# Model transfer archives
+champion_model_bundle.zip
+
+# Python cache
+__pycache__/
+*.pyc

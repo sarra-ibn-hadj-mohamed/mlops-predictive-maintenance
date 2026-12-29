@@ -213,3 +213,86 @@ Les vérifications du pipeline, des prédictions, des probabilités et de la coh
 ![Validation finale](screenshots/tp4/17_champion_final_validation.png)
 
 Le modèle est prêt pour l'étape suivante, qui consiste à exporter le pipeline afin de préparer son intégration dans l'API FastAPI.
+
+## 18. Exportation du modèle champion
+
+Le script `registry/exporter_modele.py` permet de récupérer le modèle associé à l'alias `champion` dans MLflow Model Registry et d'exporter le pipeline Scikit-learn complet au format Joblib.
+
+Cette exportation permet de préparer l'intégration du modèle dans une API FastAPI sans nécessiter une connexion permanente au serveur MLflow.
+
+![Exportation du modèle](screenshots/tp4/18_model_export.png)
+
+## 19. Fichiers générés
+
+Les fichiers suivants sont générés dans le dossier `api/model/` :
+
+| Fichier | Description |
+|---|---|
+| champion_model.joblib | Pipeline complet de prétraitement et de classification |
+| model_metadata.json | Métadonnées, performances et traçabilité |
+| prediction_examples.json | Exemples de prédiction pour les tests |
+| requirements-model.txt | Versions exactes des dépendances du modèle |
+
+![Fichiers exportés](screenshots/tp4/19_exported_files.png)
+
+## 20. Métadonnées et reproductibilité
+
+Les métadonnées permettent de conserver les informations relatives au modèle exporté, notamment :
+
+- Le nom du modèle enregistré.
+- La version du Model Registry.
+- L'alias au moment de l'exportation.
+- Le Run ID source.
+- Les hyperparamètres et les métriques.
+- Les variables d'entrée.
+- Les versions des bibliothèques.
+- La date d'exportation.
+- L'empreinte SHA-256.
+
+![Métadonnées](screenshots/tp4/20_model_metadata.png)
+
+## 21. Validation du modèle exporté
+
+Les prédictions et les probabilités du pipeline exporté sont comparées à celles du modèle champion chargé depuis MLflow.
+
+L'intégrité du fichier est également vérifiée grâce à son empreinte SHA-256.
+
+![Validation de l'exportation](screenshots/tp4/21_export_validation.png)
+
+## 22. Validation indépendante de MLflow
+
+Le script `registry/verify_export.py` permet de charger le pipeline Joblib et de vérifier les prédictions sans utiliser MLflow.
+
+Cette validation démontre que le modèle exporté peut être intégré dans une application indépendante du serveur de Tracking et du Model Registry.
+
+![Validation indépendante](screenshots/tp4/22_independent_validation.png)
+
+## 23. Préparation du transfert vers Sarra
+
+Une archive `champion_model_bundle.zip` est préparée afin de transmettre le pipeline et les fichiers nécessaires au développement de l'API FastAPI.
+
+Le code source, les métadonnées, les exemples de prédiction et la documentation sont versionnés sur GitHub.
+
+Le pipeline binaire et les artefacts MLflow ne sont pas directement versionnés dans Git.
+
+![Archive du modèle](screenshots/tp4/23_model_bundle.png)
+
+## 24. Conclusion de la partie Model Registry
+
+La partie Model Registry permet de gérer le cycle de vie du modèle Random Forest sélectionné pendant le TP3.
+
+Les opérations réalisées comprennent :
+
+- L'enregistrement du meilleur modèle.
+- La gestion des versions.
+- L'attribution des alias champion et challenger.
+- Le chargement du modèle par son alias.
+- La validation du pipeline.
+- L'exportation du modèle.
+- La vérification de son intégrité.
+- La préparation de son intégration dans FastAPI.
+
+Le modèle champion est prêt à être transféré à Sarra pour la réalisation de la partie API.
+
+Responsable de la partie Model Registry : Mohamed (P2).
+
