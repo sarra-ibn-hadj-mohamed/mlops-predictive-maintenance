@@ -58,3 +58,5 @@ champion_model_bundle.zip
 # Python cache
 __pycache__/
 *.pyc
+
+.venv313/
