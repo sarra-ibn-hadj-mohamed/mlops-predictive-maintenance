@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: maintenance-config
+  namespace: predictive-maintenance
+data:
+  MODEL_URI: "/app/api/model/champion_model.joblib"
