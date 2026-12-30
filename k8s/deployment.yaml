@@ -24,7 +24,7 @@ spec:
     spec:
       containers:
         - name: api
-          image: mlops-predictive-maintenance:1.0
+          image: mlops-predictive-maintenance:2.0
           imagePullPolicy: IfNotPresent
 
           ports:

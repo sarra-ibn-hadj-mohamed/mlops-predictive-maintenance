@@ -743,3 +743,200 @@ Le tunnel ngrok est arrêté après les validations.
 | Sarra P1 | Entraînement CI, tests pytest, GitHub Actions et publication GHCR |
 | Mohamed P2 | Jenkins, Jenkinsfile, Blue Ocean, ngrok, webhook et documentation |
 | Binôme | Préparation de l'environnement et intégration finale |
+
+
+## TP7 — Déploiement et orchestration avec Kubernetes
+
+### Objectif
+
+Déployer notre API de maintenance prédictive industrielle dans un cluster Kubernetes local avec Minikube, afin d'assurer la disponibilité, la scalabilité, l'auto-réparation et la mise à jour progressive de l'application.
+
+### Technologies utilisées
+
+- Kubernetes
+- Minikube
+- kubectl
+- Docker
+- FastAPI
+- Random Forest — modèle V3
+- Git et GitHub
+
+### Architecture Kubernetes
+
+```mermaid
+flowchart TD
+    C[Client Python / HTTP] --> S[Service NodePort 30080]
+    S --> P1[Pod 1 - FastAPI + RF V3]
+    S --> P2[Pod 2 - FastAPI + RF V3]
+    D[Deployment - 2 replicas] --> P1
+    D --> P2
+    CM[ConfigMap - MODEL_URI] --> P1
+    CM --> P2
+```
+
+L'ensemble des ressources est déployé dans le namespace `predictive-maintenance`.
+
+### Structure des fichiers
+
+```text
+k8s/
+├── demo/
+│   └── pod.yaml
+├── configmap.yaml
+├── deployment.yaml
+└── service.yaml
+
+client_k8s.py
+docs/tp7_reflexion.md
+```
+
+### Configuration du déploiement
+
+| Paramètre | Valeur |
+|---|---|
+| Namespace | predictive-maintenance |
+| Deployment | maintenance-api |
+| ConfigMap | maintenance-config |
+| Service | maintenance-service |
+| Type de Service | NodePort |
+| Nombre de réplicas | 2 |
+| Image finale | mlops-predictive-maintenance:2.0 |
+| Port API | 8000 |
+| NodePort | 30080 |
+| Readiness Probe | /health |
+| Liveness Probe | /health |
+| Stratégie | RollingUpdate |
+| maxSurge | 1 |
+| maxUnavailable | 0 |
+| CPU request | 100m |
+| CPU limit | 500m |
+| Mémoire request | 256Mi |
+| Mémoire limit | 1Gi |
+
+### Démarrage du cluster
+
+```bash
+minikube start --driver=docker --cpus=2 --memory=2200
+kubectl get nodes
+kubectl create namespace predictive-maintenance
+kubectl config set-context --current --namespace=predictive-maintenance
+```
+
+### Préparation des images
+
+```bash
+docker pull ghcr.io/sarra-ibn-hadj-mohamed/mlops-predictive-maintenance:jenkins-1
+docker tag ghcr.io/sarra-ibn-hadj-mohamed/mlops-predictive-maintenance:jenkins-1 mlops-predictive-maintenance:1.0
+docker tag mlops-predictive-maintenance:1.0 mlops-predictive-maintenance:2.0
+minikube image load mlops-predictive-maintenance:1.0
+minikube image load mlops-predictive-maintenance:2.0
+```
+
+Les deux tags utilisent la même image applicative et le même modèle V3 pour démontrer le mécanisme de mise à jour Kubernetes sans nouvel entraînement.
+
+### Déploiement de l'application
+
+```bash
+kubectl apply -f k8s/configmap.yaml
+kubectl apply -f k8s/deployment.yaml
+kubectl apply -f k8s/service.yaml
+kubectl rollout status deployment/maintenance-api
+kubectl get pods
+kubectl get deployments
+kubectl get services
+```
+
+### Accès à l'API
+
+```bash
+minikube service maintenance-service -n predictive-maintenance --url
+```
+
+Sous Windows avec le driver Docker, le terminal du tunnel doit rester ouvert.
+
+Dans un autre terminal, utiliser l'URL retournée pour accéder à l'endpoint `/health` ou envoyer des prédictions à `/predict`.
+
+### Test de répartition des requêtes
+
+Depuis CMD Windows :
+
+```cmd
+kubectl exec -i deployment/maintenance-api -- python - http://maintenance-service:8000 < client_k8s.py
+```
+
+Vérification des logs :
+
+```bash
+kubectl logs -l app=predictive-maintenance --prefix=true --tail=200
+```
+
+### Rolling Update et Rollback
+
+La mise à jour de l'image 1.0 vers 2.0 a été réalisée progressivement avec deux réplicas et des sondes de disponibilité.
+
+Une mise à jour volontairement incorrecte a ensuite été testée :
+
+```bash
+kubectl set image deployment/maintenance-api api=mlops-predictive-maintenance:9.9
+kubectl get pods
+kubectl rollout undo deployment/maintenance-api
+kubectl rollout status deployment/maintenance-api
+```
+
+Le Rollback permet de restaurer la version fonctionnelle 2.0.
+
+### Scaling et auto-réparation
+
+```bash
+kubectl scale deployment maintenance-api --replicas=4
+kubectl get pods
+```
+
+La suppression manuelle d'un Pod entraîne automatiquement la création d'un nouveau Pod par le Deployment.
+
+Retour à la configuration initiale :
+
+```bash
+kubectl apply -f k8s/deployment.yaml
+kubectl get deployments
+```
+
+### Résultats de validation
+
+| Test | Résultat |
+|---|---|
+| Cluster Minikube opérationnel | Validé |
+| Pod simple créé puis supprimé | Validé |
+| ConfigMap utilisé | Validé |
+| Deployment avec deux réplicas | Validé |
+| Service NodePort | Validé |
+| Vingt requêtes HTTP 200 | Validé |
+| Répartition entre les Pods | Validée |
+| Rolling Update 1.0 vers 2.0 | Validé |
+| Rollback après erreur 9.9 | Validé |
+| Scaling de 2 à 4 Pods | Validé |
+| Auto-réparation | Validée |
+| Retour à deux Pods | Validé |
+| Diagnostic et correction CrashLoopBackOff | Validés |
+| Diagnostic et correction readinessProbe | Validés |
+
+### Répartition du travail
+
+| Membre | Responsabilités |
+|---|---|
+| Sarra P1 | Cluster, Pod simple, ConfigMap, Deployment, Service et tests API |
+| Mohamed P2 | Rolling Update, Rollback, scaling, auto-réparation, dépannage et documentation |
+| Binôme | Intégration Git et validation finale |
+
+### Arrêt du cluster
+
+Après la validation finale :
+
+```bash
+kubectl delete namespace predictive-maintenance
+minikube stop
+```
+
+### Conclusion
+
+Ce TP complète notre chaîne MLOps en ajoutant une couche d'orchestration Kubernetes. Notre API de maintenance prédictive bénéficie désormais de la réplication, de la répartition de charge, de l'auto-réparation et des mécanismes de mise à jour progressive et de retour arrière.
